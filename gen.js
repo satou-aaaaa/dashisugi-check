@@ -40,7 +40,7 @@
     studentid: { kind: "photo", sub: 0, cat: "名前と学校", src: "S5", name: (t) => `学生証「${t.school}」`, why: "学校と名前と顔写真が、1まいでわかってしまう。", fix: "カードや身分証を写さない。" },
     carplate: { kind: "photo", sub: 0, cat: "家の近く", src: "S4", name: () => "車のナンバー", why: "ナンバーの地名や番号が、場所や人の手がかりになる。", fix: "ナンバーが写らないようにする。" },
     parksign: { kind: "photo", sub: 0, cat: "家の近く", src: "S4", name: (t) => `公園の名前「${t.town}公園」`, why: "近所の公園の名前で、住んでいる町がわかる。", fix: "看板の名前が入らないように撮る。" },
-    landmark: { kind: "photo", sub: 1, cat: "家の場所", src: "S4", name: () => "窓の外の目立つ塔", why: "目立つ建物の見え方で、家のだいたいの場所や階がわかる。", fix: "窓の外の景色を写さない。" },
+    landmark: { kind: "photo", sub: 1, cat: "撮った場所", src: "S4", name: () => "遠くに見える目立つ塔", why: "目立つ建物の見え方で、撮った場所のだいたいがわかる。", fix: "遠くの景色も見なおす。" },
     manhole: { kind: "photo", sub: 1, cat: "住んでいる町", src: "S1", name: () => "町の絵がらのマンホール", why: "町ごとに絵がらがちがうことがあり、市や町がわかる。", fix: "足もとの絵がらも見なおす。" },
     receipt: { kind: "photo", sub: 1, cat: "よく行く場所", src: "S1", name: (t) => `レシート「${t.shop} ${t.town}店」`, why: "店の名前と時刻で、よく行く所と時間がわかる。", fix: "レシートは写さない。" },
     phonenote: { kind: "photo", sub: 1, cat: "名前と予定", src: "S1", name: (t) => `スマホの通知「${t.given}さん：あした${t.station}で」`, why: "画面の通知に、名前や会う予定が見えている。", fix: "画面の通知が写らないようにする。" },
