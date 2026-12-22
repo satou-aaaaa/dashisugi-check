@@ -175,9 +175,29 @@
     const R = rng(seedOf("day:" + date)), sc = pickN(R, SCENE_IDS, 5);
     return [0, 0, 1, 1, 2].map((lv, i) => `${lv}:${sc[i]}|${date}:d${i}`);
   }
-  // 上級の3つ（手がかり4つ・見落としやすいもの2つ以上・ヒントなし）
-  function hardTags(date) { const R = rng(seedOf("hard:" + date)), sc = pickN(R, SCENE_IDS, 3); return sc.map((s, i) => `3:${s}|${date}:h${i}`); }
+  // 上級の3つ（手がかり4つ・見落としやすいもの2つ以上・ヒントなし）。
+  // 2026-12-24 以降の日は、前の日の上級に出た場面を出さず、前の2日の場面も後回しにする（毎日同じ場面が続かないように。場面は6つ・1日3つなので、前の日と重ならない3つが毎日残る）。過去の日（〜12-23）は今までの選び方のまま変えない
+  const HARD_FROM = "2026-12-24";
+  const DAY = 864e5, dayStr = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const hardOld = (date) => pickN(rng(seedOf("hard:" + date)), SCENE_IDS, 3);
+  const hardMemo = new Map();
+  function hardScenes(date) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(date) || date < HARD_FROM) return hardOld(date);
+    if (hardMemo.has(date)) return hardMemo.get(date);
+    // HARD_FROM から順に決める（前の日の結果を使うため）。同じ日付はいつも同じ結果になる
+    for (let ms = Date.parse(HARD_FROM); dayStr(ms) <= date; ms += DAY) {
+      const d = dayStr(ms);
+      if (hardMemo.has(d)) continue;
+      const p1 = hardScenes(dayStr(ms - DAY)), p2 = hardScenes(dayStr(ms - 2 * DAY)), R = rng(seedOf("hard:" + d)), pool = SCENE_IDS;
+      const h = pickN(R, pool.filter((x) => !p1.includes(x) && !p2.includes(x)), 3);
+      if (h.length < 3) h.push(...pickN(R, pool.filter((x) => !h.includes(x) && !p1.includes(x)), 3 - h.length));
+      if (h.length < 3) h.push(...pickN(R, pool.filter((x) => !h.includes(x)), 3 - h.length));
+      hardMemo.set(d, h);
+    }
+    return hardMemo.get(date);
+  }
+  function hardTags(date) { return hardScenes(date).map((s, i) => `3:${s}|${date}:h${i}`); }
 
-  const DASHI = { LV, SRC, LEAKS, LEAK_IDS, SAFE, SAFE_TEXT, SCENES, SCENE_IDS, SHAPE, TOWNS, SURS, GIVEN, SHOPS, seedOf, rng, make, nameOf, okOf, dailyTags, hardTags, pickN };
+  const DASHI = { LV, SRC, LEAKS, LEAK_IDS, SAFE, SAFE_TEXT, SCENES, SCENE_IDS, SHAPE, TOWNS, SURS, GIVEN, SHOPS, seedOf, rng, make, nameOf, okOf, dailyTags, hardTags, HARD_FROM, pickN };
   if (typeof module !== "undefined" && module.exports) module.exports = DASHI; else root.DASHI = DASHI;
 })(typeof self !== "undefined" ? self : this);
